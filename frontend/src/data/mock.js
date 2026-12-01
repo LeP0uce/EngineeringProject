@@ -33,7 +33,7 @@ export const functionBreakdown = [
 
 export const recentActivity = [
   {
-    title: 'Communauté « DSI Banque & Assurance » envoyée vers lemlist',
+    title: 'Communauté « DSI Banque & Assurance » envoyée vers lemlist',
     meta: "128 contacts · aujourd'hui, 15 h 40",
   },
   { title: 'Tagging IA terminé', meta: '4 532 contacts tagués, 214 à vérifier · 14 h 18' },
@@ -231,7 +231,7 @@ export const reviewQueue = [
     field: 'Niveau',
     value: 'Opérationnel',
     confidence: 62,
-    reason: '« Consultante » sans indication de séniorité.',
+    reason: '« Consultante » sans indication de séniorité.',
   },
   {
     id: 2,
@@ -240,7 +240,7 @@ export const reviewQueue = [
     field: 'Niveau',
     value: 'Décideur',
     confidence: 71,
-    reason: '« Partner » désigne souvent un associé.',
+    reason: '« Partner » désigne souvent un associé.',
   },
   {
     id: 3,
@@ -299,7 +299,7 @@ export const integrations = [
   { letter: 'B', name: 'Brevo', description: 'Newsletters et campagnes email', connected: false },
 ]
 
-export const destinations = ['lemlist · campagne « Relance DSI T1 »', 'Webhook n8n · workflow « Referow »']
+export const destinations = ['lemlist · campagne « Relance DSI T1 »', 'Webhook n8n · workflow « Referow »']
 
 export const personalisationVariables = ['fonction', 'secteur', 'niveau', 'communaute']
 
