@@ -1,0 +1,25 @@
+# Base PostgreSQL de développement de Referow.
+# Lancement : cd backend && npm run db:up
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: referow-db
+    environment:
+      POSTGRES_USER: referow
+      POSTGRES_PASSWORD: referow
+      POSTGRES_DB: referow
+    ports:
+      # 5433 côté machine pour ne pas entrer en conflit avec un PostgreSQL installé localement ;
+      # 127.0.0.1 : la base n'est pas joignable depuis le réseau.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - referow-pg:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U referow']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  referow-pg:

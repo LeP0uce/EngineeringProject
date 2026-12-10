@@ -2,3 +2,5 @@ node_modules
 .env
 *.log
 .DS_Store
+fixtures/*
+!fixtures/linkedin_connections_5000.csv
