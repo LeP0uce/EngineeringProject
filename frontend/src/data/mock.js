@@ -48,32 +48,6 @@ export const aiSuggestion = {
 
 // ---- Import ----
 
-export const importFile = {
-  name: 'linkedin_connections.csv',
-  rows: 5000,
-  columns: 7,
-  format: 'LinkedIn',
-}
-
-export const REFEROW_FIELDS = ['Prénom', 'Nom', 'Email', 'Société', 'Poste', 'Date de connexion', 'Ignorer']
-
-export const columnMapping = [
-  { column: 'First Name', example: 'Camille', field: 'Prénom', ai: '—' },
-  { column: 'Last Name', example: 'Laurent', field: 'Nom', ai: '—' },
-  { column: 'Email Address', example: 'c.laurent@banque-horizon.fr', field: 'Email', ai: 'Oui : email pro ou perso' },
-  { column: 'Company', example: 'Banque Horizon', field: 'Société', ai: 'Oui : secteur' },
-  { column: 'Position', example: 'Directrice des systèmes d’information', field: 'Poste', ai: 'Oui : fonction et niveau' },
-  { column: 'Connected On', example: '12 mars 2021', field: 'Date de connexion', ai: 'Oui : ancienneté' },
-  { column: 'URL', example: 'linkedin.com/in/…', field: 'Ignorer', ai: '—' },
-]
-
-export const importSummary = {
-  rowsRead: 5000,
-  duplicates: 37,
-  withoutEmail: 412,
-  unique: 4963,
-}
-
 // ---- Contacts ----
 
 export const FUNCTION_FILTERS = ['Toutes', 'IT / DSI', 'Finance', 'Commercial', 'Achats', 'Marketing']
