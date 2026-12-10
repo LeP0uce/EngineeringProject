@@ -9,8 +9,9 @@ services:
       POSTGRES_PASSWORD: referow
       POSTGRES_DB: referow
     ports:
-      # 5433 côté machine pour ne pas entrer en conflit avec un PostgreSQL installé localement
-      - '5433:5432'
+      # 5433 côté machine pour ne pas entrer en conflit avec un PostgreSQL installé localement ;
+      # 127.0.0.1 : la base n'est pas joignable depuis le réseau.
+      - '127.0.0.1:5433:5432'
     volumes:
       - referow-pg:/var/lib/postgresql/data
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro

@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import multer from 'multer'
-import { eq } from 'drizzle-orm'
+import { and, eq, lt, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db/client.js'
 import { upsertContacts } from '../db/contacts-repo.js'
@@ -53,6 +53,8 @@ export const importsRouter = Router()
 // Étape 1 : chargement du fichier, aperçu et bilan. Rien n'est encore enregistré dans les contacts.
 importsRouter.post('/', upload.single('file'), async (req, res) => {
   if (!req.file) throw new HttpError(400, 'FILE_MISSING', 'Aucun fichier reçu.')
+  // Minimisation (RGPD, art. 5) : un fichier jamais confirmé n'est pas gardé plus de 24 h.
+  await db.delete(imports).where(and(eq(imports.status, 'pending'), lt(imports.createdAt, sql`now() - interval '24 hours'`)))
   const analysis = analyzeFile(req.file.buffer)
   const [created] = await db
     .insert(imports)

@@ -14,7 +14,6 @@
     "fixtures": "node scripts/generate-fixtures.js"
   },
   "dependencies": {
-    "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",

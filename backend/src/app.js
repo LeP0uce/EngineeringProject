@@ -1,5 +1,4 @@
 import express from 'express'
-import cors from 'cors'
 import { errorHandler, notFound } from './http/errors.js'
 import { contactsRouter } from './routes/contacts.js'
 import { importsRouter } from './routes/imports.js'
@@ -7,7 +6,8 @@ import { importsRouter } from './routes/imports.js'
 export function createApp() {
   const app = express()
 
-  app.use(cors())
+  // Pas de CORS : le front passe par le proxy Vite (même origine) ; un autre site ne peut pas lire l'API.
+
   app.use(express.json({ limit: '1mb' }))
 
   app.get('/api/health', (req, res) => {

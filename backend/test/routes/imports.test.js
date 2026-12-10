@@ -222,3 +222,20 @@ describe('ré-imports d’un format à l’autre', () => {
     expect(await count('contacts')).toBe(3)
   })
 })
+
+describe('protection des données', () => {
+  test('un import jamais confirmé depuis plus de 24 h est effacé au chargement suivant', async () => {
+    const old = await upload()
+    await pool.query(`UPDATE imports SET created_at = now() - interval '25 hours' WHERE id = $1`, [old.body.id])
+    const recent = await upload()
+    await upload()
+    const { rows } = await pool.query('SELECT id FROM imports ORDER BY created_at')
+    expect(rows.map((r) => r.id)).not.toContain(old.body.id)
+    expect(rows.map((r) => r.id)).toContain(recent.body.id)
+  })
+
+  test('l’API n’autorise pas les appels venant d’autres sites (pas de CORS ouvert)', async () => {
+    const res = await request(app).get('/api/health').set('Origin', 'https://site-malveillant.example')
+    expect(res.headers['access-control-allow-origin']).toBeUndefined()
+  })
+})
