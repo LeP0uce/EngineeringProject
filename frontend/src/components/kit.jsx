@@ -20,6 +20,7 @@ const TAG_STYLES = {
   secteur: 'bg-green-soft text-green',
   niveau: 'bg-orange-soft text-orange',
   email: 'bg-neutral-soft text-ink/80',
+  liste: 'border border-line bg-surface text-ink/80',
   uncertain: 'border border-dashed border-orange bg-surface text-orange',
 }
 
@@ -63,6 +64,10 @@ const CALLOUT_STYLES = {
   orange: 'bg-orange-soft text-orange',
 }
 
-export function Callout({ tone = 'brand', className, children }) {
-  return <div className={cn('rounded-card p-card-sm', CALLOUT_STYLES[tone], className)}>{children}</div>
+export function Callout({ tone = 'brand', className, children, ...props }) {
+  return (
+    <div className={cn('rounded-card p-card-sm', CALLOUT_STYLES[tone], className)} {...props}>
+      {children}
+    </div>
+  )
 }
