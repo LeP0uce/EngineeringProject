@@ -104,6 +104,9 @@ export default function Import() {
       setDraft(result)
       setMapping(result.mapping)
       setSummary(result.summary)
+      // L'attestation RGPD et le tag de liste valent pour un fichier : on les redemande pour le nouveau.
+      setConsent(false)
+      setListTag('')
     } catch (e) {
       setDraft(null)
       setError(e.message)
