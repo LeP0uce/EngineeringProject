@@ -1,20 +1,24 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router'
+import Layout from './components/Layout.jsx'
+import Dashboard from './pages/Dashboard.jsx'
+import Import from './pages/Import.jsx'
+import Contacts from './pages/Contacts.jsx'
+import Tagging from './pages/Tagging.jsx'
+import Communities from './pages/Communities.jsx'
+import Integrations from './pages/Integrations.jsx'
 
 function App() {
-  const [status, setStatus] = useState('…')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('injoignable'))
-  }, [])
-
   return (
-    <main style={{ padding: '2rem' }}>
-      <h1>EngineeringProject</h1>
-      <p>Backend : {status}</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="import" element={<Import />} />
+        <Route path="contacts" element={<Contacts />} />
+        <Route path="tagging" element={<Tagging />} />
+        <Route path="communautes" element={<Communities />} />
+        <Route path="integrations" element={<Integrations />} />
+      </Route>
+    </Routes>
   )
 }
 
