@@ -1,6 +1,7 @@
 import {
   customType,
   date,
+  index,
   integer,
   pgTable,
   primaryKey,
@@ -35,20 +36,27 @@ export const imports = pgTable('imports', {
   confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
 })
 
-export const contacts = pgTable('contacts', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  dedupKey: text('dedup_key').notNull().unique(),
-  firstName: text('first_name'),
-  lastName: text('last_name'),
-  email: text('email'),
-  emailDomain: text('email_domain'),
-  company: text('company'),
-  jobTitle: text('job_title'),
-  connectedOn: date('connected_on'),
-  linkedinUrl: text('linkedin_url'),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-})
+// Un contact est retrouvé par son email, sinon son profil LinkedIn (linkedin_key, forme normalisée de l'URL),
+// sinon sa clé de dédoublonnage : un ré-import d'un fichier sans email ne crée donc pas de doublon.
+export const contacts = pgTable(
+  'contacts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    dedupKey: text('dedup_key').notNull().unique(),
+    firstName: text('first_name'),
+    lastName: text('last_name'),
+    email: text('email'),
+    emailDomain: text('email_domain'),
+    company: text('company'),
+    jobTitle: text('job_title'),
+    connectedOn: date('connected_on'),
+    linkedinUrl: text('linkedin_url'),
+    linkedinKey: text('linkedin_key'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('contacts_email_idx').on(t.email), index('contacts_linkedin_key_idx').on(t.linkedinKey)],
+)
 
 // Provenance de chaque contact (RGPD, art. 14) : un contact peut venir de plusieurs imports.
 export const contactSources = pgTable(

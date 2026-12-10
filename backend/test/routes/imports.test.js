@@ -187,3 +187,38 @@ describe('POST /api/imports/:id/confirm', () => {
     expect(invalid.status).toBe(404)
   })
 })
+
+describe('ré-imports d’un format à l’autre', () => {
+  const POST_DEC_2026 = (lines) =>
+    Buffer.from(['Notes:', '"Export LinkedIn"', '', 'First Name,Last Name,URL,Connected On', ...lines].join('\n'))
+
+  test('un export d’après le 20/12/2026 met à jour les contacts existants sans doublon ni « À qualifier »', async () => {
+    await uploadAndConfirm(linkedinCsv())
+    const { confirm: res } = await uploadAndConfirm(
+      POST_DEC_2026([
+        'Camille,Laurent,https://www.linkedin.com/in/camille-laurent,12 Mar 2021',
+        'Thomas,Nguyen,https://www.linkedin.com/in/thomas-nguyen,03 Jan 2019',
+      ]),
+    )
+    expect(res.body.summary).toMatchObject({ created: 0, updated: 2 })
+    expect(await count('contacts')).toBe(3)
+
+    const { rows } = await pool.query(
+      `SELECT c.last_name, array_remove(array_agg(t.value), NULL) AS tags FROM contacts c
+       LEFT JOIN contact_tags ct ON ct.contact_id = c.id LEFT JOIN tags t ON t.id = ct.tag_id
+       WHERE c.last_name IN ('Laurent', 'Nguyen') GROUP BY c.last_name ORDER BY c.last_name`,
+    )
+    expect(rows.map((r) => r.last_name)).toEqual(['Laurent', 'Nguyen'])
+    expect(rows[0].tags).toContain('Email pro')
+    expect(rows[0].tags).not.toContain('À qualifier')
+    expect(rows[1].tags).not.toContain('À qualifier')
+  })
+
+  test('ignorer la colonne Email au ré-import ne recrée pas les contacts', async () => {
+    const first = await uploadAndConfirm(linkedinCsv())
+    const res = await upload(linkedinCsv())
+    const done = await confirm(res.body.id, { mapping: { ...first.upload.body.mapping, 'Email Address': 'ignore' }, consent: true })
+    expect(done.body.summary).toMatchObject({ created: 0 })
+    expect(await count('contacts')).toBe(3)
+  })
+})

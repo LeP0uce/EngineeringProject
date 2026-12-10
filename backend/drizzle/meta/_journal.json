@@ -8,6 +8,13 @@
       "when": 1796897913537,
       "tag": "0000_imports_et_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796899430780,
+      "tag": "0001_recherche_par_email_et_profil",
+      "breakpoints": true
     }
   ]
 }
