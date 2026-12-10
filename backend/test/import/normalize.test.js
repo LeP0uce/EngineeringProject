@@ -77,3 +77,16 @@ describe('dedupKey', () => {
     expect(dedupKey({ company: 'Banque Horizon', jobTitle: 'DSI' })).toBeNull()
   })
 })
+
+describe('normalizeLinkedinUrl : seulement les profils LinkedIn', () => {
+  test('renvoie null pour un site web ou une valeur de remplissage', () => {
+    expect(normalizeLinkedinUrl('https://acme.fr')).toBeNull()
+    expect(normalizeLinkedinUrl('N/A')).toBeNull()
+    expect(normalizeLinkedinUrl('-')).toBeNull()
+    expect(normalizeLinkedinUrl('https://www.linkedin.com/company/acme')).toBeNull()
+  })
+
+  test('accepte les profils /in/ et /pub/', () => {
+    expect(normalizeLinkedinUrl('https://www.linkedin.com/pub/camille-l/1/2/3')).toBe('linkedin.com/pub/camille-l')
+  })
+})

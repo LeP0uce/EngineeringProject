@@ -7,6 +7,7 @@ function readRow(row, columnIndex) {
   const cell = (field) => (columnIndex[field] === undefined ? '' : (row[columnIndex[field]] ?? '').trim())
   const contact = Object.fromEntries(TEXT_FIELDS.map((f) => [f, cell(f) || null]))
   contact.email = normalizeEmail(cell('email'))
+  if (!normalizeLinkedinUrl(contact.linkedinUrl)) contact.linkedinUrl = null
   contact.connectedOn = parseConnectedOn(cell('connectedOn'))
   return contact
 }
@@ -18,7 +19,8 @@ function mergeInto(target, source) {
   }
 }
 
-function ruleTags(contact) {
+/** Tags de règle d'un contact : type d'email, et « À qualifier » sans poste ni société (CDC 8.4). */
+export function ruleTagsFor(contact) {
   const tags = []
   const type = emailType(contact.email)
   if (type) tags.push({ dimension: 'typeEmail', value: type })
@@ -79,7 +81,7 @@ export function buildContacts(headers, rows, mapping) {
     jobTitle: c.jobTitle,
     connectedOn: c.connectedOn,
     linkedinUrl: c.linkedinUrl,
-    ruleTags: ruleTags(c),
+    ruleTags: ruleTagsFor(c),
   }))
 
   return {

@@ -123,3 +123,18 @@ describe('buildContacts', () => {
     expect(summary.withoutEmail).toBe(1)
   })
 })
+
+describe('buildContacts : colonne URL qui n’est pas un profil LinkedIn', () => {
+  test('ne fusionne pas trois personnes qui partagent le site de leur société', () => {
+    const headers = ['Prénom', 'Nom', 'Société', 'URL']
+    const mapping = { Prénom: 'firstName', Nom: 'lastName', Société: 'company', URL: 'linkedinUrl' }
+    const rows = [
+      ['Anne', 'Martin', 'Acme', 'https://acme.fr'],
+      ['Paul', 'Durand', 'Acme', 'https://acme.fr'],
+      ['Léa', 'Petit', 'Acme', 'https://acme.fr'],
+    ]
+    const { contacts, summary } = buildContacts(headers, rows, mapping)
+    expect(summary).toMatchObject({ unique: 3, duplicates: 0 })
+    expect(contacts.every((c) => c.linkedinUrl === null)).toBe(true)
+  })
+})

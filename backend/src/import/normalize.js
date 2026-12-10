@@ -16,7 +16,11 @@ export function normalizeEmail(value) {
   return EMAIL_PATTERN.test(email) ? email : null
 }
 
-/** URL de profil réduite à sa forme canonique, pour le dédoublonnage : linkedin.com/in/<id>. */
+/**
+ * URL de profil réduite à sa forme canonique, pour le dédoublonnage : linkedin.com/in/<id>.
+ * Tout ce qui n'est pas un profil LinkedIn (site de la société, « N/A »…) renvoie null :
+ * sinon des personnes différentes partageant la même valeur seraient fusionnées.
+ */
 export function normalizeLinkedinUrl(value) {
   const url = (value ?? '')
     .trim()
@@ -25,7 +29,7 @@ export function normalizeLinkedinUrl(value) {
     .replace(/[?#].*$/, '')
     .replace(/^(www|[a-z]{2})\.linkedin\.com/, 'linkedin.com')
     .replace(/\/+$/, '')
-  return url || null
+  return url.match(/^linkedin\.com\/(in|pub)\/[^/]+/)?.[0] ?? null
 }
 
 export function normalizeName(value) {
