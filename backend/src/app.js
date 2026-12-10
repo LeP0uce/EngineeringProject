@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import { errorHandler, notFound } from './http/errors.js'
+import { contactsRouter } from './routes/contacts.js'
 import { importsRouter } from './routes/imports.js'
 
 export function createApp() {
@@ -13,6 +14,7 @@ export function createApp() {
     res.json({ status: 'ok' })
   })
   app.use('/api/imports', importsRouter)
+  app.use('/api/contacts', contactsRouter)
 
   app.use('/api', notFound)
   app.use(errorHandler)
