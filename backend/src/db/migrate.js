@@ -1,10 +1,11 @@
 import 'dotenv/config'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import pg from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 
-const MIGRATIONS_FOLDER = new URL('../../drizzle', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+// fileURLToPath décode le chemin : un dossier « C:/Users/Jean Dupont/… » (espace, accents) fonctionne.
+const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))
 
 // Applique les migrations versionnées du dossier drizzle/ sur la base donnée.
 export async function runMigrations(connectionString) {
