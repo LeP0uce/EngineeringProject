@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { PageHeader, Select } from '@/components/kit.jsx'
+import LinkedinExportGuide from '@/components/LinkedinExportGuide.jsx'
 import { cn } from '@/lib/utils'
 import { confirmImport, FIELD_LABELS, previewImport, READ_BY_AI, uploadImport } from '@/lib/api.js'
 import { formatNumber } from '@/data/mock.js'
@@ -176,6 +177,11 @@ export default function Import() {
             <p className="mt-1 text-caption text-muted">
               LinkedIn vous envoie un fichier Connections.csv en quelques minutes. Le guide vous montre où le demander.
             </p>
+            <p className="mt-3 text-caption text-orange-ink">
+              <strong>À faire avant le 20 décembre 2026</strong> : ensuite, l'export LinkedIn ne contient plus ni le poste ni
+              la société.
+            </p>
+            <LinkedinExportGuide onPickFile={browse} className="mt-4 w-full" />
           </Card>
         </div>
       ) : (
