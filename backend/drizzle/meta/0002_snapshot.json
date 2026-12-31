@@ -772,7 +772,7 @@
       "columns": {
         "sid": {
           "name": "sid",
-          "type": "varchar",
+          "type": "text",
           "primaryKey": true,
           "notNull": true
         },

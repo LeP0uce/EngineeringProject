@@ -52,7 +52,7 @@ CREATE TABLE "sends" (
 );
 --> statement-breakpoint
 CREATE TABLE "session" (
-	"sid" varchar PRIMARY KEY NOT NULL,
+	"sid" text PRIMARY KEY NOT NULL,
 	"sess" json NOT NULL,
 	"expire" timestamp (6) NOT NULL
 );

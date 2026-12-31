@@ -79,7 +79,7 @@ integrationsRouter.delete('/:id', async (req, res) => {
 integrationsRouter.post('/:id/test', async (req, res) => {
   if (!isUuid(req.params.id)) throw notFound()
   const [found] = await db.select().from(integrations).where(eq(integrations.id, req.params.id))
-  if (!found || found.type !== 'webhook') throw notFound()
+  if (found?.type !== 'webhook') throw notFound()
   const { url, secret } = decryptConfig(found.config, found.id)
   const result = await postWebhook({
     url,

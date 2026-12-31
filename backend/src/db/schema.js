@@ -13,7 +13,6 @@ import {
   timestamp,
   unique,
   uuid,
-  varchar,
 } from 'drizzle-orm/pg-core'
 
 const bytea = customType({
@@ -114,7 +113,7 @@ export const users = pgTable('users', {
 export const session = pgTable(
   'session',
   {
-    sid: varchar('sid').primaryKey(),
+    sid: text('sid').primaryKey(),
     sess: json('sess').notNull(),
     expire: timestamp('expire', { precision: 6 }).notNull(),
   },

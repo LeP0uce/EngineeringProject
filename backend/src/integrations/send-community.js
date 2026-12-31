@@ -37,7 +37,11 @@ async function loadMembers(tx, communityId) {
     .orderBy(asc(tags.value))
 
   const byId = new Map(members.map((m) => [m.id, { ...m, tags: {} }]))
-  for (const { contactId, dimension, value } of tagRows) (byId.get(contactId).tags[dimension] ??= []).push(value)
+  for (const { contactId, dimension, value } of tagRows) {
+    const memberTags = byId.get(contactId).tags
+    memberTags[dimension] ??= []
+    memberTags[dimension].push(value)
+  }
   return [...byId.values()]
 }
 
