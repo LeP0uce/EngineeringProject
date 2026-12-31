@@ -7,7 +7,8 @@ if (!/_test(\?|$)/.test(process.env.DATABASE_URL ?? '')) {
 
 // Vide toutes les tables de la base de test.
 export async function resetDb() {
-  await pool.query('TRUNCATE contact_tags, contact_sources, tags, contacts, imports RESTART IDENTITY CASCADE')
+  await pool.query(`TRUNCATE sends, integrations, oppositions, community_contacts, communities, session, users,
+    contact_tags, contact_sources, tags, contacts, imports RESTART IDENTITY CASCADE`)
 }
 
 export { pool }
