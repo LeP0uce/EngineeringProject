@@ -1,8 +1,11 @@
+import { sql } from 'drizzle-orm'
 import {
+  check,
   customType,
   date,
   index,
   integer,
+  json,
   pgTable,
   primaryKey,
   serial,
@@ -97,4 +100,96 @@ export const contactTags = pgTable(
     confidence: integer('confidence'),
   },
   (t) => [primaryKey({ columns: [t.contactId, t.tagId] })],
+)
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+// Structure imposée par connect-pg-simple (stockage des sessions).
+export const session = pgTable(
+  'session',
+  {
+    sid: text('sid').primaryKey(),
+    sess: json('sess').notNull(),
+    expire: timestamp('expire', { precision: 6 }).notNull(),
+  },
+  (t) => [index('session_expire_idx').on(t.expire)],
+)
+
+export const communities = pgTable('communities', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const communityContacts = pgTable(
+  'community_contacts',
+  {
+    communityId: uuid('community_id')
+      .notNull()
+      .references(() => communities.id, { onDelete: 'cascade' }),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => contacts.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.communityId, t.contactId] })],
+)
+
+// Personnes ayant demandé à ne plus être transmises (RGPD, art. 21). Sans lien vers contacts :
+// l'opposition doit survivre à la suppression puis au ré-import de la fiche.
+export const oppositions = pgTable(
+  'oppositions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: text('email').unique(),
+    linkedinKey: text('linkedin_key').unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('oppositions_identifiant_check', sql`${t.email} IS NOT NULL OR ${t.linkedinKey} IS NOT NULL`)],
+)
+
+// config : { url, secret } chiffré en AES-256-GCM (voir integrations/crypto.js).
+export const integrations = pgTable(
+  'integrations',
+  {
+    id: uuid('id').primaryKey(),
+    type: text('type').notNull(),
+    name: text('name').notNull(),
+    config: text('config').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('integrations_type_check', sql`${t.type} IN ('webhook', 'lemlist')`)],
+)
+
+// Un envoi d'une communauté. Les noms sont recopiés : l'historique reste lisible après une suppression.
+export const sends = pgTable(
+  'sends',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    communityId: uuid('community_id').references(() => communities.id, { onDelete: 'set null' }),
+    communityName: text('community_name').notNull(),
+    integrationId: uuid('integration_id').references(() => integrations.id, { onDelete: 'set null' }),
+    integrationName: text('integration_name').notNull(),
+    destinationHost: text('destination_host').notNull(),
+    contactIds: uuid('contact_ids').array().notNull(),
+    sentCount: integer('sent_count').notNull().default(0),
+    ignoredCount: integer('ignored_count').notNull().default(0),
+    errorCount: integer('error_count').notNull().default(0),
+    httpStatus: integer('http_status'),
+    responseExcerpt: text('response_excerpt'),
+    error: text('error'),
+    // Nombre total d'appels HTTP, réessais compris, tous lots confondus.
+    attempts: integer('attempts').notNull().default(0),
+    status: text('status').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('sends_status_check', sql`${t.status} IN ('réussi', 'échec')`),
+    index('sends_created_at_idx').on(t.createdAt),
+  ],
 )

@@ -1,7 +1,12 @@
 import express from 'express'
+import { requireAuth, sessionMiddleware } from './auth/session.js'
 import { errorHandler, notFound } from './http/errors.js'
+import { authRouter } from './routes/auth.js'
+import { communitiesRouter } from './routes/communities.js'
 import { contactsRouter } from './routes/contacts.js'
 import { importsRouter } from './routes/imports.js'
+import { integrationsRouter } from './routes/integrations.js'
+import { sendsRouter } from './routes/sends.js'
 
 export function createApp() {
   const app = express()
@@ -15,6 +20,13 @@ export function createApp() {
   })
   app.use('/api/imports', importsRouter)
   app.use('/api/contacts', contactsRouter)
+
+  // Import et contacts restent ouverts tant que le front n'a pas d'écran de connexion.
+  app.use(sessionMiddleware())
+  app.use('/api/auth', authRouter)
+  app.use('/api/integrations', requireAuth, integrationsRouter)
+  app.use('/api/communities', requireAuth, communitiesRouter)
+  app.use('/api/sends', requireAuth, sendsRouter)
 
   app.use('/api', notFound)
   app.use(errorHandler)
